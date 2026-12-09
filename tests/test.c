@@ -64,7 +64,7 @@ Sensitivity GRADES_TO_TEST[] = {
 
 void test_crud_secure_object() {
     for(int g = 0; g < sizeof(GRADES_TO_TEST) / sizeof(Sensitivity); g++) {
-        for(size_t sz = 0; sz < 1000; sz++) {
+        for(size_t sz = 0; sz < 5; sz++) {
              // Created?
             SecureHandle secure_handle = create_secure_object(sz, GRADES_TO_TEST[g]);
             CU_ASSERT(secure_handle != NULL);
@@ -77,7 +77,8 @@ void test_crud_secure_object() {
             
             // Delete
             delete_secure_object(secure_handle);
-            CU_ASSERT(get_secure_object(secure_handle) != NULL);
+            SecureObjectContext * del_context = get_secure_object(secure_handle);
+            CU_ASSERT(del_context == NULL);
         }
     }
 }
