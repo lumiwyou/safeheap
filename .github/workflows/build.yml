@@ -57,7 +57,7 @@ jobs:
     - name: Install dependencies
       # Installs dependencies
       shell: bash
-      run:
+      run: |
         sudo apt-get install libcunit1 libcunit1-doc libcunit1-dev
 
     - name: Configure CMake
