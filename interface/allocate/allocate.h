@@ -17,12 +17,6 @@
 #include "../../core/secure/wiping/wiping.h"
 #include "../../core/secure/fragmentation/fragmentation.h"
 
-/// @brief Wrapper used by sfp_malloc on fragmentation-enabled memory allocations
-/// @param secure_handle A handle to the secure object
-/// @param scheme A scheme from the secure object context
-/// @return Count of fragments generated
-int fragment_malloc(SecureHandle secure_handle, SecureObjectScheme * scheme);
-
 /// @brief Interface function: Allocates a memory object and creates a corresponding `SecureObjectContext`.
 /// Equivalent to stdlib `malloc`
 /// @param size The size of the memory object

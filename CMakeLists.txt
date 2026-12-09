@@ -22,5 +22,7 @@ add_library(safeheap STATIC ${SAFEHEAP_SOURCES})
 add_executable(test_safeheap tests/test.c)
 target_link_libraries(test_safeheap safeheap)
 
+set_target_properties(test_safeheap PROPERTIES LINK_FLAGS -Wl,-lcunit)
+
 enable_testing()
 add_test(NAME safeheap_tests COMMAND test_safeheap)
