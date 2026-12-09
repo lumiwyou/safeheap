@@ -1,6 +1,27 @@
 #include "secure.h"
 
-SecureObjectScheme security_schemes[] = {
+SecureObjectScheme security_schemes[3] = {
+    {
+        CRITICAL,
+        {
+            true, 
+            0,  
+        } 
+    },
+    {
+        INTERNAL,
+        {
+            true,
+            0
+        }
+    },
+    {
+        PUBLIC,
+        {
+            true,
+            0
+        }
+    }
 };
 
 SecureObjectScheme * get_scheme_by_grade(Sensitivity grade) {
