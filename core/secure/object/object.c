@@ -18,7 +18,11 @@ SecureHandle create_secure_object(Sensitivity grade, size_t size) {
     new_context->scheme = get_scheme_by_grade(grade);
     new_context->data_total_size = size;
     new_context->secure_handle = malloc(size);
+    // Zero Initialize
+    new_context->memory_unit_count = 0;
+    new_context->memory_units = NULL;
     
+    // If empty context from previous deletion available, use it
     SecureObjectContext ** available;
     if((available = find_empty_context()) != NULL) {
         *available = new_context;
@@ -27,7 +31,7 @@ SecureHandle create_secure_object(Sensitivity grade, size_t size) {
         if((buffer = realloc(secured_objects_table, sizeof(SecureObjectContext*) * secured_objects_count++)) != NULL) {
             secured_objects_table = buffer;
         }
-        secured_objects_table[secured_objects_count] = new_context;
+        secured_objects_table[secured_objects_count - 1] = new_context;
     }
     return new_context->secure_handle;
 }

@@ -15,27 +15,19 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-/// @brief Contains the results from `calculate_fragmentation`
-typedef struct {
-    /// @brief Size of each fragment except remainder
-    int each_size;
-    /// @brief Size of the last remainder
-    int remainder_size;
-} calculate_fragmentation_result;
-
 /// @brief Security sub-scheme for fragmenting memory objects.
 typedef struct {
     /// @brief Indicates if feature scheme is enabled
     bool enabled;
     /// @brief Amount of fragments to produce
-    int amount;
+    int frag_size;
 } FragmentationScheme;
 
 #include "../secure.h"
 
 /// @brief Utility used for calculating the total_size of each fragment and the remainder
 /// @param total_size [in] The size of the memory object
-/// @param amount [in] The amount of fragments (factor)
+/// @param frag_size [in] The size of each fragment (smaller => more fragments)
 /// @param size_incremental_difference [in] Cryptographical padding to the output
-/// @param result [out] The structure storing the result information
-void calculate_fragmentation(size_t total_size, int amount, int size_incremental_difference, calculate_fragmentation_result * result);
+/// @return The amount of fragments
+int calculate_fragmentation(size_t total_size, size_t frag_size, int size_incremental_difference);

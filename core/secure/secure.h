@@ -44,7 +44,7 @@ typedef struct
 } SecureObjectScheme;
 
 /// @brief A list of the available schemes to use
-extern SecureObjectScheme security_schemes[];
+extern SecureObjectScheme security_schemes [3];
 
 /// @brief Retrieves security scheme by grade attribute
 /// @param grade Grade to match against
