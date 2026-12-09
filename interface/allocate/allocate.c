@@ -1,10 +1,10 @@
 #include "allocate.h"
 
-int fragment_malloc(SecureHandle secure_handle, SecureObjectScheme * scheme) {
+int fragment_malloc(size_t total_size, SecureHandle secure_handle, SecureObjectScheme * scheme) {
     // Calculate fragment count from frag_size
     // Account for padding by certain encryption schemes
-    int size = scheme->fragmentation.frag_size;
-    int count = calculate_fragmentation(size,size, scheme->encryption.size_incremental_difference);
+    size_t size = scheme->fragmentation.frag_size;
+    int count = calculate_fragmentation(total_size, size, scheme->encryption.size_incremental_difference);
     
     // Allocate each fragment and add to memory unit list
     for(int x = 0; x < count; x++) {
@@ -21,7 +21,7 @@ SecureHandle sfp_malloc(size_t size, Sensitivity grade) {
     SecureObjectScheme * scheme = context->scheme;
 
     if(scheme->fragmentation.enabled) { 
-        fragment_malloc(secure_handle, scheme);
+        fragment_malloc(size, secure_handle, scheme);
     }
 
     return secure_handle;
@@ -33,7 +33,7 @@ SecureHandle sfp_calloc(int num, size_t size, Sensitivity grade) {
     SecureObjectScheme * scheme = context->scheme;
 
     if(scheme->fragmentation.enabled) {
-        fragment_malloc(secure_handle, scheme);
+        fragment_malloc(size, secure_handle, scheme);
     }
 
     return secure_handle;

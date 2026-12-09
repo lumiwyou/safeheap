@@ -21,7 +21,7 @@
 /// @param secure_handle A handle to the secure object
 /// @param scheme A scheme from the secure object context
 /// @return Count of fragments generated
-int fragment_malloc(SecureHandle secure_handle, SecureObjectScheme * scheme);
+int fragment_malloc(size_t total_size, SecureHandle secure_handle, SecureObjectScheme * scheme);
 
 /// @brief Interface function: Allocates a memory object and creates a corresponding `SecureObjectContext`.
 /// Equivalent to stdlib `malloc`
