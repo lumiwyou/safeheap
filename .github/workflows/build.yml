@@ -58,7 +58,14 @@ jobs:
       # Installs dependencies
       shell: bash
       run: |
-        sudo apt-get install libcunit1 libcunit1-doc libcunit1-dev
+        if [ "$RUNNER_OS" == "Linux" ]; then
+              sudo apt-get install libcunit1 libcunit1-doc libcunit1-dev
+         elif [ "$RUNNER_OS" == "Windows" ]; then
+              choco install cunit
+         else
+              echo "$RUNNER_OS not supported"
+              exit 1
+         fi
 
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
