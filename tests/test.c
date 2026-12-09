@@ -140,4 +140,5 @@ int main(void) {
     for(int g = 0; g < sizeof(GRADES_TO_TEST) / sizeof(Sensitivity); g++) {
         TEST_GRADE(GRADES_TO_TEST[g]);
     }
+    return 0;
 }
