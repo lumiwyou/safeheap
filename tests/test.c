@@ -54,7 +54,7 @@ void log_message(const char * type, const char * text) {
 }
 
 void start_test_log(const char * function_name) {
-    char msg[strlen(function_name) + 1 + (strlen("*** ") * 2)];
+    char msg[1024];
     snprintf(msg, sizeof(msg), "*** %s ***", function_name);
     log_message("info", msg);
 }
@@ -105,7 +105,7 @@ void TEST_DELETE_SECURE_OBJECT(SecureHandle secure_handle) {
 void TEST_FRAGMENT_MALLOC(SecureHandle secure_handle) {
     start_test_log(__func__);
     SecureObjectContext * context = get_secure_object(secure_handle);
-    int count = fragment_malloc(secure_handle, context->scheme);
+    int count = fragment_malloc(context->data_total_size, secure_handle, context->scheme);
     
     if(count <= 0) {
         log_message("error", "no fragments as return count indicated");
