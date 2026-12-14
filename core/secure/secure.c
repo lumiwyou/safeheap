@@ -6,6 +6,10 @@ SecureObjectScheme security_schemes[3] = {
         {
             true, 
             0,  
+        },
+        {
+            true,
+            
         } 
     },
     {
@@ -30,4 +34,5 @@ SecureObjectScheme * get_scheme_by_grade(Sensitivity grade) {
             return &security_schemes[s];
         }
     }
+    return NULL;
 }

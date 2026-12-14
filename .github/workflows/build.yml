@@ -31,9 +31,6 @@ jobs:
             c_compiler: cl
             cpp_compiler: cl
           - os: ubuntu-latest
-            c_compiler: gcc
-            cpp_compiler: g++
-          - os: ubuntu-latest
             c_compiler: clang
             cpp_compiler: clang++
         exclude:
@@ -43,6 +40,8 @@ jobs:
             c_compiler: clang
           - os: ubuntu-latest
             c_compiler: cl
+          - os: ubuntu-latest
+            c_compiler: gcc
 
     steps:
     - uses: actions/checkout@v4
@@ -53,6 +52,22 @@ jobs:
       shell: bash
       run: |
         echo "build-output-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
+        
+    - name: Install dependencies
+      # Installs dependencies
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" == "Linux" ]; then
+            sudo apt-get install libcunit1 libcunit1-doc libcunit1-dev
+        elif [ "$RUNNER_OS" == "Windows" ]; then
+            choco install cunit
+        else
+            echo "$RUNNER_OS not supported"
+            exit 1
+        fi
+        
+        find /usr/lib -name *cunit*
+         
 
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.

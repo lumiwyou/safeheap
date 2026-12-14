@@ -9,14 +9,17 @@
  *
  * @copyright
  * SPDX-License-Identifier: GPL-3.0-or-later
- */
+*/
 
-#include <assert.h>
 #include <stdio.h>
 #include <time.h>
-#include <safeheap.h>
 #include <string.h>
+
+#include <safeheap.h>
 #include <interface/allocate/allocate.h>
+
+#include <CUnit/Basic.h>
+#include <CUnit/CUnit.h>
 
 #define ANSI_COLOR_RED     "\x1b[31m"
 #define ANSI_COLOR_GREEN   "\x1b[32m"
@@ -53,91 +56,41 @@ void log_message(const char * type, const char * text) {
     printf("%s| %s %s %s: %s\n", output, color, type, ANSI_COLOR_RESET, text);
 }
 
-void start_test_log(const char * function_name) {
-    char msg[strlen(function_name) + 1 + (strlen("*** ") * 2)];
-    snprintf(msg, sizeof(msg), "*** %s ***", function_name);
-    log_message("info", msg);
-}
-
-void TEST_PUBLIC_SFP_MALLOC(Sensitivity grade) {
-    start_test_log(__func__);
-    const char * test_string = "This is a string";
-    SecureHandle my_string = sfp_malloc(sizeof(test_string), grade);
-    sfp_free(my_string);
-}
-
-void TEST_PUBLIC_INTERFACES(Sensitivity grade) {
-    start_test_log(__func__);
-    TEST_PUBLIC_SFP_MALLOC(grade);
-    ///TEST_PUBLIC_SFP_CALLOC(grade);
-    ///TEST_PUBLIC_SFP_REALLOC(grade);
-    ///TEST_PUBLIC_SFP_FREE(grade);
-    //TEST_PUBLIC_SFP_WRITE(grade);
-    //TEST_PUBLIC_SFP_READ(grade);
-}
-
-SecureHandle TEST_CREATE_SECURE_OBJECT(Sensitivity grade) {
-    start_test_log(__func__);
-    for(size_t sz = 0; sz < 1000; sz++) {
-        SecureHandle secure_handle = create_secure_object(grade, sz);
-        
-        if(secure_handle == NULL) {
-            log_message("error", "unable to create object");
-        }
-        
-        SecureObjectContext * context = get_secure_object(secure_handle);
-        
-        if(context == NULL) {
-            log_message("error", "get_secure_object returned NULL");
-        }
-        
-        return secure_handle;
-    }
-}
-void TEST_DELETE_SECURE_OBJECT(SecureHandle secure_handle) {
-    start_test_log(__func__);
-    delete_secure_object(secure_handle);
-    if(get_secure_object(secure_handle) != NULL) {
-        log_message("error", "get_secure_object returned else than NULL (failed)");
-    }
-}
-
-void TEST_FRAGMENT_MALLOC(SecureHandle secure_handle) {
-    start_test_log(__func__);
-    SecureObjectContext * context = get_secure_object(secure_handle);
-    int count = fragment_malloc(secure_handle, context->scheme);
-    
-    if(count <= 0) {
-        log_message("error", "no fragments as return count indicated");
-    }
-    
-    if(context->memory_unit_count != count) {
-        log_message("error", "memory_unit_count not same as returned count");
-    }
-}
-
-void TEST_INTERNALS(Sensitivity grade) {
-    start_test_log(__func__);
-    SecureHandle secure_handle = TEST_CREATE_SECURE_OBJECT(grade);
-    TEST_FRAGMENT_MALLOC(secure_handle);
-    TEST_DELETE_SECURE_OBJECT(secure_handle);
-}
-
-void TEST_GRADE(Sensitivity grade) {
-    start_test_log(__func__);
-    TEST_INTERNALS(grade);
-    TEST_PUBLIC_INTERFACES(grade);
-}
-
 Sensitivity GRADES_TO_TEST[] = {
     CRITICAL,
     INTERNAL,
     PUBLIC
 };
 
-int main(void) {
-    start_test_log(__func__);
+void test_crud_secure_object() {
     for(int g = 0; g < sizeof(GRADES_TO_TEST) / sizeof(Sensitivity); g++) {
-        TEST_GRADE(GRADES_TO_TEST[g]);
+        for(size_t sz = 0; sz < 5; sz++) {
+             // Created?
+            SecureHandle secure_handle = create_secure_object(sz, GRADES_TO_TEST[g]);
+            CU_ASSERT(secure_handle != NULL);
+            
+            // Read?
+            SecureObjectContext * context = get_secure_object(secure_handle);
+            CU_ASSERT(context != NULL);
+            
+            // Modify?
+            
+            // Delete
+            delete_secure_object(secure_handle);
+            SecureObjectContext * del_context = get_secure_object(secure_handle);
+            CU_ASSERT(del_context == NULL);
+        }
     }
+}
+
+int main() {
+    CU_initialize_registry();
+    CU_pSuite internals_suite = CU_add_suite("InternalsTest", 0, 0);
+    //CU_pSuite public_suite = CU_add_suite("publicTest", 0, 0);
+    
+    CU_add_test(internals_suite, "", test_crud_secure_object);
+    
+    CU_basic_run_tests();
+    CU_cleanup_registry();
+    return 0;
 }

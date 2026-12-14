@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" role="img" aria-labelledby="title desc">
+  <title id="title">Safeheap architecture and data flow</title>
+  <desc id="desc">Safeheap's public interface transfers data through a user data buffer and secure handle to a secure object context, security schemes, and memory units.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1400" height="980" fill="#f8fafc"/>
+
+  <text x="700" y="58" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#0f172a">Safeheap Architecture and Data Flow</text>
+  <text x="700" y="88" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#64748b">Early pre-alpha: current implementation is incomplete and unsafe for production use</text>
+
+  <rect x="62" y="118" width="1276" height="56" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="700" y="153" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#3730a3">User / Application</text>
+
+  <path d="M650 174 L650 228" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M750 228 L750 174" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="62" y="228" width="1276" height="92" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text x="700" y="259" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#0f172a">Public Allocation Interface</text>
+  <text x="700" y="293" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#475569">
+    sfp_malloc  ·  sfp_calloc  ·  sfp_realloc (unimplemented)  ·  sfp_free
+  </text>
+
+  <path d="M650 320 L650 368" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M750 368 L750 320" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="62" y="368" width="390" height="150" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <rect x="505" y="368" width="390" height="150" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect x="948" y="368" width="390" height="150" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  </g>
+
+  <text x="257" y="407" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#065f46">SecureHandle</text>
+  <text x="257" y="441" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#334155">typedef void *</text>
+  <text x="257" y="475" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">Bridge and object lookup key</text>
+  <text x="257" y="499" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#b91c1c">handle lifetime is not yet safe</text>
+
+  <text x="700" y="407" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#9a3412">User Data Buffer (UDB)</text>
+  <text x="700" y="441" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#334155">Plaintext bridge</text>
+  <text x="700" y="475" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">Shared by user and library</text>
+  <text x="700" y="499" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#b91c1c">Primary attack surface</text>
+
+  <text x="1143" y="407" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#1e40af">Sensitivity</text>
+  <text x="1143" y="441" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#334155">CRITICAL · INTERNAL · PUBLIC</text>
+  <text x="1143" y="475" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">Selects the scheme configuration</text>
+  <text x="1143" y="499" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#475569">scheme fields are incomplete</text>
+
+  <path d="M257 518 L257 554 L257 576" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M700 518 L700 576" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M1143 518 L1143 554 L1143 576" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="62" y="576" width="1276" height="112" rx="14" fill="#fff1f2" stroke="#f43f5e" stroke-width="2" filter="url(#shadow)"/>
+  <text x="700" y="612" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#9f1239">SecureObjectContext</text>
+  <text x="700" y="646" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">secure handle · sensitivity · total size · scheme · memory units · unit count</text>
+  <text x="700" y="673" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#b91c1c">Lifecycle ownership and deletion are critically incomplete</text>
+
+  <path d="M650 688 L650 732" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M750 732 L750 688" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="62" y="732" width="1276" height="114" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+  <text x="700" y="769" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#92400e">Security Schemes</text>
+  <text x="700" y="803" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">Fragmentation (partial)  ·  Wiping (partial)  ·  Encryption (placeholder)</text>
+  <text x="700" y="830" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">Noising (placeholder)  ·  Hashing (not implemented)  ·  Secure key storage (not implemented)</text>
+
+  <path d="M700 846 L700 870" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="62" y="870" width="1276" height="78" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2" filter="url(#shadow)"/>
+  <text x="700" y="901" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#334155">Memory Units</text>
+  <text x="700" y="930" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#475569">address · length → protected memory-object data</text>
+</svg>
