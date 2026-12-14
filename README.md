@@ -1,95 +1,72 @@
 ![Logo](logo.png "Safeheap")
 
 [![build](https://github.com/lumiwyou/safeheap/actions/workflows/build.yml/badge.svg)](https://github.com/lumiwyou/safeheap/actions/workflows/build.yml)
-![Static Badge](https://img.shields.io/badge/License-GPL--3.0-purple)
-![Static Badge](https://img.shields.io/badge/Language-ISO/POSIX_C-blue)
+![License](https://img.shields.io/badge/License-GPL--3.0-purple)
+![Phase](https://img.shields.io/badge/Phase-Pre--Alpha-blue)
 
-# Safeheap Revamped
-Safeheap is a library that mitigates risks against memory objects utilizing a variety of systems such as encryption (see Security Schemes).
+# Safeheap
 
-## Disclaimer
-This library is in early-development and is NOT considered ready for use in production. I bear no responsibility for the use of this software.
+Safeheap is an experimental C17 library for delegating memory objects to an internal secure-object context. Its goal is to support sensitivity-based memory policies and protections while preserving a standard allocation-style interface.
 
-## Features
-- Developers can delegate a memory variable for storage and protection to the internal system.
-- Library interface functions for developers such as `sfp_malloc` and `sfp_free`.
-- Security sensitivity classification system (with labels such as `CRITICAL`, `INTERNAL`, `PUBLIC`) which determines the security schemes to be used.
-- Internal memory object tracking system.
-- Various security schemes such as encryption, fragmentation, "noising", data wiping, and more.
+> [!WARNING]
+> Safeheap is in pre-alpha development and is not ready for production or security-sensitive use.
 
-## Usage
-```
+## Public API
+
+Include the umbrella header:
+
+```c
 #include <safeheap.h>
 ```
 
-### Set up documentation
-Simply run the following command and it will generate HTML and LaTeX documentation in the `build/doxygen` directory.
+```c
+SecureHandle sfp_malloc(size_t size, Sensitivity grade);
+SecureHandle sfp_calloc(int num, size_t size, Sensitivity grade);
+SecureHandle sfp_realloc(SecureHandle secure_handle, size_t size);
+void sfp_free(SecureHandle secure_handle);
 ```
+
+Sensitivity grades:
+
+```c
+CRITICAL
+INTERNAL
+PUBLIC
+```
+
+## Architecture
+
+![Architecture](docs/Architecture.svg "Safeheap architecture")
+
+The public interface is intended to exchange memory through a `SecureHandle` and User Data Buffer (UDB), backed by a `SecureObjectContext`. The context tracks sensitivity, security-scheme configuration, and memory units.
+
+## Build
+
+Safeheap uses CMake. From the repository root:
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+To run registered tests:
+
+```sh
+ctest --test-dir build
+```
+
+## Documentation
+
+Generate API documentation with Doxygen:
+
+```sh
 doxygen Doxyfile
 ```
 
-## Security Schemes
-The following schemes are employed to secure memory objects.
-- [Encryption](###Encryption)
-- [Fragmentation](###Fragmentation)
-- [Data Wiping](###Data-Wiping)
-- Noising <span style="color:orange;">(not implented yet)</span>
-- Hashing <span style="color:orange;">(not implented yet)</span>
-- Secure key storage <span style="color:orange;">(not implented yet)</span>
+## Project status
 
-### Encryption
-Encryption helps uphold [confidentiality](####Confidentiality) through ciphering the memory object [unit](####Memory-Unit)(s) from interpretable plaintext to un-interpretable ciphertext.
+The current assessment and implementation risks are maintained in the [December 2026 SITREP](docs/2026/dec/SITREP.md). Future milestones and acceptance criteria are maintained in the [Roadmap](docs/2026/dec/ROADMAP.md).
 
-### Fragmentation
-Fragmentation divides the [memory object](####Memory-Object) unit into smaller chunk units. This measure makes it more difficult for analysis since the entirety of the data is dispersed across the virtual memory space. This measure complements confidentiality.
+## License
 
-### Data Wiping
-Data wiping ensures confidentiality through the destruction of the memory object unit(s). This measure is usually taken at the end of a data object's life cycle (when it is no longer used).
-
-Data wiping is done through a iterative and often repeated overwrite of the data bits with either zeroes or random data to ensure there are is no data remnance.
-
-### Noising
-> Not implemented yet.
-### Hashing
-> Not implemented yet.
-### Secure key storage
-> Not implemented yet.
-
-## Architecture
-![architecture](docs/Architecture.png "Architecture")
-
-The information flow goes both ways for both read/write operations. `The User Data Buffer (UDB)` is the bridging data buffer between the `Memory Object Data` and the `User / Variable`. The user utilizes the `interface` for interacting with the internal `secure object context(s)` referenced by the `secure handle`.
-
-## Glossary
-
-### Sensitivity
-
-### Secure Object / Secure Object Context
-When a user variable is delegated for protection by the library, a secure object is created containing the context for the security operation surrounding that variable. It contains the memory addressing, the sensitivity of the data, and the securiy schemes used to protect this sensitivity.
-
-### Secure Object Handle
-```core/secure/secure.h
-typedef void * SecureHandle;
-```
-A handle pointer that points to a shared User Data Buffer (UDB) which also acts as a reference for internal library object-discovery. It is the bridge between the user-space and the context in the library internal space. It is the return value from all interface functions.
-
-### User Data Buffer (UDB)
-> [!WARNING]
-> The UDB is determined to be the primary attack vector due to the memory object being in its unprotected plaintext form.
-
-A data buffer shared between the library and the user. It is used for transfering data between the two spaces.
-
-#### Memory Object
-An object of memory. In a cybersecurity context it would be considered the `information asset`. This object is delegated to and managed internally by the library. It is usually represented by either one or more `Memory Units`.
-
-#### Memory Unit
-```core/memory/memory.h
-typedef struct {
-    unsigned char * address;
-    size_t length;
-} MemoryUnit;
-```
-
-#### Confidentiality
-#### Integrity
-#### Availability
+GPL-3.0-or-later. See [LICENSE](LICENSE).
